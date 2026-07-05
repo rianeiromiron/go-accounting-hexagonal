@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modificar Partida</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 800px;
+        }
+        .field-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .field-container label {
+            flex: 0 0 100px;
+            text-align: right;
+            font-weight: bold;
+        }
+        .select-container {
+            flex: 1;
+            position: relative;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            background-color: white;
+            color: #333;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+        }
+        select:disabled {
+            background-color: #e9ecef;
+            border-color: #ced4da;
+            cursor: not-allowed;
+        }
+        .field-container input[type="checkbox"] {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .agregar-movimiento-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .agregar-movimiento-btn:hover {
+            background-color: #218838;
+        }
+        .guardar-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .movimientos-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .movimientos-table th,
+        .movimientos-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .movimientos-table th {
+            background-color: #f2f2f2;
+        }
+        .movimientos-table input {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        input[type="submit"]:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .validation-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .validation-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .eliminar-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Modificar Partida</h1>
+    <form id="partidaForm" action="/partidas/actualizar" method="post">
+        <input type="hidden" id="partidaId" name="id" value="">
+        <div class="form-container">
+            <div class="field-container">
+                <label for="cliente">Cliente:</label>
+                <div class="select-container">
+                    <select name="cliente" id="cliente" disabled>
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+                </div>
+                <input type="checkbox" id="check-cliente">
+            </div>
+
+            <div class="field-container">
+                <label for="proveedor">Proveedor:</label>
+                <div class="select-container">
+                    <select name="proveedor" id="proveedor" disabled>
+                        <option value="">Seleccione un proveedor</option>
+                    </select>
+                </div>
+                <input type="checkbox" id="check-proveedor">
+            </div>
+
+            <div class="field-container">
+                <label for="documento">Documento:</label>
+                <input type="text" id="documento" name="documento" maxlength="20" size="20">
+            </div>
+
+            <div class="field-container">
+                <label for="descripcion">Descripción:</label>
+                <input type="text" id="descripcion" name="descripcion" maxlength="255" size="88">
+            </div>
+        </div>
+        <br>
+
+        <button type="button" class="agregar-movimiento-btn" id="agregar-movimiento-btn">Agregar Movimiento</button>
+        <br>
+
+        <table class="movimientos-table" id="movimientosTable">
+            <thead>
+                <tr>
+                    <th>Cuenta</th>
+                    <th>Descripción</th>
+                    <th>Debe</th>
+                    <th>Haber</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="movimientosBody">
+                <!-- Se precargan con JavaScript -->
+            </tbody>
+        </table>
+
+        <div id="validation-message" class="validation-message" style="display: none;"></div>
+
+        <input type="submit" id="guardar-btn" class="guardar-btn" value="Guardar Cambios">
+    </form>
+    <br>
+    <a href="/partidas/partidamodificar.html" class="button">Volver al listado</a>
+
+    <script>
+        const checkCliente = document.getElementById('check-cliente');
+        const checkProveedor = document.getElementById('check-proveedor');
+        const selectCliente = document.getElementById('cliente');
+        const selectProveedor = document.getElementById('proveedor');
+        const agregarMovimientoBtn = document.getElementById('agregar-movimiento-btn');
+        const movimientosBody = document.getElementById('movimientosBody');
+        const validationMessage = document.getElementById('validation-message');
+        const partidaForm = document.getElementById('partidaForm');
+        const documentoInput = document.getElementById('documento');
+        const descripcionInput = document.getElementById('descripcion');
+
+        checkCliente.addEventListener('change', function () {
+            if (this.checked) {
+                selectCliente.disabled = false;
+                checkProveedor.checked = false;
+                selectProveedor.disabled = true;
+            } else {
+                selectCliente.disabled = true;
+            }
+        });
+
+        checkProveedor.addEventListener('change', function () {
+            if (this.checked) {
+                selectProveedor.disabled = false;
+                checkCliente.checked = false;
+                selectCliente.disabled = true;
+            } else {
+                selectProveedor.disabled = true;
+            }
+        });
+
+        function agregarFilaMovimiento(cuenta = '', descripcion = '', debe = '', haber = '') {
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" name="cuenta[]" value="${cuenta}" required></td>
+                <td><input type="text" name="descripcion[]" maxlength="255" value="${descripcion}" required></td>
+                <td><input type="number" name="debe[]" step="0.01" value="${debe}"></td>
+                <td><input type="number" name="haber[]" step="0.01" value="${haber}"></td>
+                <td><button type="button" class="eliminar-btn">Eliminar</button></td>
+            `;
+            movimientosBody.appendChild(newRow);
+            newRow.querySelector('.eliminar-btn').addEventListener('click', function() {
+                newRow.remove();
+            });
+        }
+
+        agregarMovimientoBtn.addEventListener('click', () => agregarFilaMovimiento());
+
+        // Obtener el ID de la partida desde la URL (?id=123)
+        const params = new URLSearchParams(window.location.search);
+        const partidaId = params.get('id');
+
+        if (!partidaId) {
+            validationMessage.textContent = "Error: no se especificó una partida para modificar.";
+            validationMessage.className = "validation-message error";
+            validationMessage.style.display = "block";
+        } else {
+            document.getElementById('partidaId').value = partidaId;
+
+            $(document).ready(function() {
+                // Cargar clientes y proveedores, y luego la partida a editar
+                const clientesPromise = $.ajax({ url: '/obtenerclientes', method: 'GET' });
+                const proveedoresPromise = $.ajax({ url: '/obtenerproveedores', method: 'GET' });
+                const partidaPromise = $.ajax({ url: '/obtener-partida/' + partidaId, method: 'GET' });
+
+                $.when(clientesPromise, proveedoresPromise, partidaPromise).done(
+                    function(clientesResp, proveedoresResp, partidaResp) {
+                        const clientes = clientesResp[0];
+                        const proveedores = proveedoresResp[0];
+                        const partida = partidaResp[0];
+
+                        $('#cliente').empty().append('<option value="">Seleccione un cliente</option>');
+                        $.each(clientes, function(index, cliente) {
+                            $('#cliente').append('<option value="' + cliente.id + '">' + cliente.nit + ' ' + cliente.nombre + '</option>');
+                        });
+
+                        $('#proveedor').empty().append('<option value="">Seleccione un proveedor</option>');
+                        $.each(proveedores, function(index, proveedor) {
+                            $('#proveedor').append('<option value="' + proveedor.id + '">' + proveedor.nit + ' ' + proveedor.nombre + '</option>');
+                        });
+
+                        // Precargar campos
+                        documentoInput.value = partida.Documento || '';
+                        descripcionInput.value = partida.Descripcion || '';
+
+                        if (partida.Cliente && partida.Cliente > 0) {
+                            checkCliente.checked = true;
+                            selectCliente.disabled = false;
+                            $('#cliente').val(String(partida.Cliente));
+                        }
+                        if (partida.Proveedor && partida.Proveedor > 0) {
+                            checkProveedor.checked = true;
+                            selectProveedor.disabled = false;
+                            $('#proveedor').val(String(partida.Proveedor));
+                        }
+
+                        // Precargar movimientos existentes
+                        movimientosBody.innerHTML = '';
+                        (partida.Movimientos || []).forEach(m => {
+                            agregarFilaMovimiento(m.Cuenta, m.Descripcion, m.Debe || '', m.Haber || '');
+                        });
+                    }
+                ).fail(function() {
+                    validationMessage.textContent = "Error: no se pudo cargar la partida solicitada.";
+                    validationMessage.className = "validation-message error";
+                    validationMessage.style.display = "block";
+                });
+            });
+        }
+
+        partidaForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            if (!documentoInput.value.trim()) {
+                mostrarError("El campo 'Documento' no puede estar vacío.");
+                documentoInput.focus();
+                return;
+            }
+            if (!descripcionInput.value.trim()) {
+                mostrarError("El campo 'Descripción' no puede estar vacío.");
+                descripcionInput.focus();
+                return;
+            }
+
+            const filas = movimientosBody.querySelectorAll('tr');
+            if (filas.length < 2) {
+                mostrarError("Se necesitan al menos 2 movimientos para que la partida cuadre.");
+                return;
+            }
+
+            let sumaDebe = 0;
+            let sumaHaber = 0;
+            let movimientoInvalido = false;
+
+            filas.forEach(fila => {
+                const debe = parseFloat(fila.querySelector('input[name="debe[]"]').value) || 0;
+                const haber = parseFloat(fila.querySelector('input[name="haber[]"]').value) || 0;
+                if ((debe > 0 && haber > 0) || (debe === 0 && haber === 0)) {
+                    movimientoInvalido = true;
+                }
+                sumaDebe += debe;
+                sumaHaber += haber;
+            });
+
+            if (movimientoInvalido) {
+                mostrarError("Cada movimiento debe tener solo 'Debe' o solo 'Haber', no ambos ni ninguno.");
+                return;
+            }
+
+            if (sumaDebe.toFixed(2) !== sumaHaber.toFixed(2)) {
+                mostrarError("La suma de 'Debe' no coincide con la suma de 'Haber'.");
+                return;
+            }
+
+            partidaForm.submit();
+        });
+
+        function mostrarError(mensaje) {
+            validationMessage.textContent = "Error: " + mensaje;
+            validationMessage.className = "validation-message error";
+            validationMessage.style.display = "block";
+            setTimeout(() => { validationMessage.style.display = "none"; }, 3000);
+        }
+    </script>
+</body>
+</html>

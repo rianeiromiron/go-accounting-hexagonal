@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nueva Partida</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        /* Tus estilos CSS */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Contenedor principal */
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Espacio entre los elementos */
+            max-width: 800px; /* Ancho máximo del formulario */
+        }
+
+        /* Contenedor de cada campo (label + select) */
+        .field-container {
+            display: flex;
+            align-items: center; /* Alinear verticalmente */
+            gap: 10px; /* Espacio entre el label y el select */
+        }
+
+        /* Estilo de las etiquetas (labels) */
+        .field-container label {
+            flex: 0 0 100px; /* Ancho fijo para las etiquetas */
+            text-align: right; /* Alinear texto a la derecha */
+            font-weight: bold;
+        }
+
+        /* Estilo del selector */
+        .select-container {
+            flex: 1; /* Ocupar el espacio restante */
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            background-color: white;
+            color: #333;
+            appearance: none; /* Elimina el estilo por defecto del navegador */
+            -webkit-appearance: none; /* Para navegadores basados en WebKit */
+            -moz-appearance: none; /* Para Firefox */
+            cursor: pointer;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Estilo cuando el selector está deshabilitado */
+        select:disabled {
+            background-color: #e9ecef;
+            border-color: #ced4da;
+            cursor: not-allowed;
+        }
+
+        /* Estilo cuando el selector está enfocado */
+        select:focus {
+            border-color: #0056b3;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+            outline: none;
+        }
+
+        /* Flecha personalizada */
+        .select-container {
+            position: relative;
+        }
+
+        .select-container::after {
+            content: '▼';
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #007bff;
+            font-size: 12px;
+        }
+
+        /* Estilo del checkbox */
+        .field-container input[type="checkbox"] {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        /* Estilo del botón "Agregar Movimiento" */
+        .agregar-movimiento-btn {
+            margin-top: 10px; /* Espacio superior */
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745; /* Color verde */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .agregar-movimiento-btn:hover {
+            background-color: #218838; /* Color verde oscuro al pasar el mouse */
+        }
+
+        .crear-partida-btn {
+            margin-top: 10px; /* Espacio superior */
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745; /* Color verde */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .movimientos-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .movimientos-table th,
+        .movimientos-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .movimientos-table th {
+            background-color: #f2f2f2;
+        }
+
+        .movimientos-table input {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        /* Estilo del botón "Crear Partida" cuando está deshabilitado */
+        input[type="submit"]:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Estilo para mensajes de validación */
+        .validation-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .validation-message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .validation-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .eliminar-btn {
+            background-color: #dc3545; /* Rojo */
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }        
+    </style>
+</head>
+<body>
+    <h1>Crear Nueva Partida</h1>
+    <form id="partidaForm" action="/crear-partida" method="post">
+        <div class="form-container">
+            <!-- Campo Cliente -->
+            <div class="field-container">
+                <label for="cliente">Cliente:</label>
+                <div class="select-container">
+                    <select name="cliente" id="cliente" disabled>
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+                </div>
+                <input type="checkbox" id="check-cliente">
+            </div>
+
+            <!-- Campo Proveedor -->
+            <div class="field-container">
+                <label for="proveedor">Proveedor:</label>
+                <div class="select-container">
+                    <select name="proveedor" id="proveedor" disabled>
+                        <option value="">Seleccione un proveedor</option>
+                    </select>
+                </div>
+                <input type="checkbox" id="check-proveedor">
+            </div>
+
+            <!-- Campo Documento -->
+            <div class="field-container">
+                <label for="documento">Documento:</label>
+                <input type="text" id="documento" name="documento" maxlength="20" placeholder="Ingrese el número de documento" size="20" pattern="[A-Z0-9]+" title="Solo se permiten números y letras mayúsculas">
+            </div>
+
+            <!-- Campo Descripción -->
+            <div class="field-container">
+                <label for="descripcion">Descripción:</label>
+                <input type="text" id="descripcion" name="descripcion" maxlength="255" placeholder="Ingrese la descripción" size="88">
+            </div>
+        </div>
+        <br>
+
+        <!-- Botón "Agregar Movimiento" -->
+        <button type="button" class="agregar-movimiento-btn" id="agregar-movimiento-btn">Agregar Movimiento</button>
+
+        <br>
+
+        <!-- Tabla de Movimientos -->
+        <table class="movimientos-table" id="movimientosTable">
+            <thead>
+                <tr>
+                    <th>Cuenta</th>
+                    <th>Descripción</th>
+                    <th>Debe</th>
+                    <th>Haber</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="movimientosBody">
+                <!-- Las filas de movimientos se agregarán aquí dinámicamente -->
+            </tbody>
+        </table>
+
+        <!-- Mensaje de validación -->
+        <div id="validation-message" class="validation-message" style="display: none;"></div>
+
+        <!-- Botón "Crear Partida" -->
+        <input type="submit" id="crear-partida-btn" class="crear-partida-btn" value="Crear Partida" disabled>
+    </form>
+
+    <script>
+        // Referencias a los elementos del DOM
+        const checkCliente = document.getElementById('check-cliente');
+        const checkProveedor = document.getElementById('check-proveedor');
+        const selectCliente = document.getElementById('cliente');
+        const selectProveedor = document.getElementById('proveedor');
+        const agregarMovimientoBtn = document.getElementById('agregar-movimiento-btn');
+        const movimientosBody = document.getElementById('movimientosBody');
+        const crearPartidaBtn = document.getElementById('crear-partida-btn');
+        const validationMessage = document.getElementById('validation-message');
+        const partidaForm = document.getElementById('partidaForm');
+        const documentoInput = document.getElementById('documento');
+        const descripcionInput = document.getElementById('descripcion');
+
+        // Lógica para el checkbox de Cliente
+        checkCliente.addEventListener('change', function () {
+            if (this.checked) {
+                selectCliente.disabled = false; // Habilitar selector de cliente
+                checkProveedor.checked = false; // Desmarcar checkbox de proveedor
+                selectProveedor.disabled = true; // Deshabilitar selector de proveedor
+            } else {
+                selectCliente.disabled = true; // Deshabilitar selector de cliente
+            }
+        });
+
+        // Lógica para el checkbox de Proveedor
+        checkProveedor.addEventListener('change', function () {
+            if (this.checked) {
+                selectProveedor.disabled = false; // Habilitar selector de proveedor
+                checkCliente.checked = false; // Desmarcar checkbox de cliente
+                selectCliente.disabled = true; // Deshabilitar selector de cliente
+            } else {
+                selectProveedor.disabled = true; // Deshabilitar selector de proveedor
+            }
+        });
+
+        // Cargar clientes y proveedores dinámicamente
+        $(document).ready(function() {
+            $.ajax({
+                url: '/obtenerclientes',
+                method: 'GET',
+                success: function(data) {
+                    $('#cliente').empty();
+                    $.each(data, function(index, cliente) {
+                        $('#cliente').append('<option value="' + cliente.id + '">' + cliente.nit + ' ' + cliente.nombre + '</option>');
+                    });
+                }
+            });
+
+            $.ajax({
+                url: '/obtenerproveedores',
+                method: 'GET',
+                success: function(data) {
+                    $('#proveedor').empty();
+                    $.each(data, function(index, proveedor) {
+                        $('#proveedor').append('<option value="' + proveedor.id + '">' + proveedor.nit + ' ' + proveedor.nombre + '</option>');
+                    });
+                }
+            });
+        });
+
+        // Agregar una nueva fila de movimiento
+        agregarMovimientoBtn.addEventListener('click', () => {
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="number" name="cuenta[]" required></td>
+                <td><input type="text" name="descripcion[]" maxlength="255" required></td>
+                <td><input type="number" name="debe[]" step="0.01"></td>
+                <td><input type="number" name="haber[]" step="0.01"></td>
+                <td><button class="eliminar-btn">Eliminar</button></td>
+            `;
+            movimientosBody.appendChild(newRow);
+            // Agregar evento de clic al botón "Eliminar"
+            newRow.querySelector('.eliminar-btn').addEventListener('click', function() {
+                newRow.remove();
+                validarMovimientos(); 
+            });
+            // Validar movimientos después de agregar una nueva fila
+            validarMovimientos();
+        });
+
+        // Función para validar los movimientos
+        function validarMovimientos() {
+            const filas = movimientosBody.querySelectorAll('tr');
+            let movimientosCompletos = true;
+
+            filas.forEach(fila => {
+                const cuenta = fila.querySelector('input[name="cuenta[]"]').value;
+                const descripcion = fila.querySelector('input[name="descripcion[]"]').value;
+                const debe = fila.querySelector('input[name="debe[]"]').value;
+                const haber = fila.querySelector('input[name="haber[]"]').value;
+
+                // Verificar si todos los campos obligatorios están completos
+                if (!cuenta || !descripcion) {
+                    movimientosCompletos = false;
+                }
+
+                // Verificar si solo uno de los campos "debe" o "haber" tiene un valor
+                if ((debe && haber) || (!debe && !haber)) {
+                    movimientosCompletos = false;
+                }
+            });
+
+            // Activar o desactivar el botón "Crear Partida"
+            crearPartidaBtn.disabled = !movimientosCompletos;
+        }
+
+        // Escuchar cambios en los campos de movimientos
+        movimientosBody.addEventListener('input', validarMovimientos);
+
+        // Validar sumas y campos vacíos al enviar el formulario
+        partidaForm.addEventListener('submit', function (event) {
+            event.preventDefault(); // Evitar el envío tradicional del formulario
+            // Verificar el valor del cliente seleccionado
+            //alert(selectClientes   );
+
+            // Validar que el campo "documento" no esté vacío
+            if (!documentoInput.value.trim()) {
+                validationMessage.textContent = "Error: El campo 'Documento' no puede estar vacío.";
+                validationMessage.className = "validation-message error";
+                validationMessage.style.display = "block";
+                documentoInput.focus(); // Poner el foco en el campo "documento"
+                // Ocultar el mensaje de error después de 2 segundos
+                setTimeout(() => {
+                    validationMessage.style.display = "none";
+                }, 2000); // 2000 milisegundos = 2 segundos
+                return;
+            }
+
+            // Validar que el campo "descripción" no esté vacío
+            if (!descripcionInput.value.trim()) {
+                validationMessage.textContent = "Error: El campo 'Descripción' no puede estar vacío.";
+                validationMessage.className = "validation-message error";
+                validationMessage.style.display = "block";
+                descripcionInput.focus(); // Poner el foco en el campo "descripción"
+                // Ocultar el mensaje de error después de 2 segundos
+                setTimeout(() => {
+                    validationMessage.style.display = "none";
+                }, 2000); // 2000 milisegundos = 2 segundos
+                return;
+            }
+
+            // Calcular la suma de los valores de "debe" y "haber"
+            let sumaDebe = 0;
+            let sumaHaber = 0;
+            const filas = movimientosBody.querySelectorAll('tr');
+
+            filas.forEach(fila => {
+                const debe = parseFloat(fila.querySelector('input[name="debe[]"]').value) || 0;
+                const haber = parseFloat(fila.querySelector('input[name="haber[]"]').value) || 0;
+                sumaDebe += debe;
+                sumaHaber += haber;
+            });
+
+            // Verificar si las sumas son iguales
+            if (sumaDebe.toFixed(2) === sumaHaber.toFixed(2)) {
+
+                partidaForm.submit();
+            } else {
+                validationMessage.textContent = "Error: La suma de los valores de 'Debe' no coincide con la suma de los valores de 'Haber'.";
+                validationMessage.className = "validation-message error";
+                validationMessage.style.display = "block";
+
+                // Ocultar el mensaje de error después de 2 segundos
+                setTimeout(() => {
+                    validationMessage.style.display = "none";
+                }, 2000); // 2000 milisegundos = 2 segundos
+            }
+        });
+    </script>
+    <br>
+    <a href="partidas.html" class="button">Volver al Menú</a>
+</body>
+</html>

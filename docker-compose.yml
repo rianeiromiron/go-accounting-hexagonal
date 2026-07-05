@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Servicio de MySQL
+  db:
+    image: mysql:latest
+    container_name: mysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: contabilidad  # Cambia esto
+      MYSQL_DATABASE: contabilidad             # Base de datos inicial
+      MYSQL_USER: contabilidad
+      MYSQL_PASSWORD: contadocker      
+
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql        # Persistencia de datos
+      - ./mysql/config/my.cnf:/etc/mysql/conf.d/my.cnf  # Configuración de red (opcional)
+    networks:
+      - contabilidad_app-network
+
+  # Servicio de phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin-container
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db                       # Nombre del servicio MySQL
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"                        # Acceso web por puerto 8080
+    networks:
+      - contabilidad_app-network
+
+  # Tu aplicación Go
+  app:
+    build: .                             # Usa el Dockerfile de tu proyecto
+    container_name: go-app
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"                     # Puerto de tu aplicación Go
+    volumes:
+      - ./config.cfg:/app/config.cfg     # Monta el archivo de configuración
+      - ./inicio.html:/app/inicio.html
+    environment:
+      DB_HOST: db                        # Nombre del servicio MySQL
+      DB_PORT: 3306
+      DB_USER: contabilidad
+      DB_PASSWORD: contadocker
+      DB_NAME: contabilidad
+    networks:
+      - contabilidad_app-network
+
+# Configuración de redes y volúmenes
+volumes:
+  mysql-data:                           # Volumen para persistencia de MySQL
+
+networks:
+  contabilidad_app-network:                          # Red personalizada para comunicación entre servicios

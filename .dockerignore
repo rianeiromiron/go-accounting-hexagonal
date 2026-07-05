@@ -1,0 +1,22 @@
+# Git
+.git
+.gitignore
+
+# Compiled binaries (built fresh inside Docker)
+main
+*.exe
+
+# Local config (mounted as a volume in docker-compose, not baked into the image)
+config.cfg
+
+# Windows shortcut junk
+*.lnk
+
+# Editor/OS junk
+.vscode
+.idea
+*.swp
+Thumbs.db
+
+# Empty/stray folders
+Nueva carpeta

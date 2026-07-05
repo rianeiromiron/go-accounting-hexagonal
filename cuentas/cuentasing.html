@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingreso de Cuenta</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+        .container h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            font-size: 16px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+    </style>
+    <script>
+        function validarFormulario(event) {
+            event.preventDefault();
+
+            // Obtener los valores de los campos
+            const numeroCuenta = document.getElementById("numeroCuenta").value;
+            const descripcionCuenta = document.getElementById("descripcionCuenta").value;
+            const tipoCuenta = document.getElementById("tipoCuenta").value;
+
+            // Validar número de cuenta (numérico, entre 1 y 20 dígitos)
+            if (!/^\d{1,20}$/.test(numeroCuenta)) {
+                alert("El número de cuenta debe ser un valor numérico con entre 1 y 20 dígitos.");
+                return;
+            }
+
+            // Validar descripción de la cuenta (solo mayúsculas)
+            if (!/^[A-Z\s]+$/.test(descripcionCuenta)) {
+                alert("La descripción de la cuenta debe contener solo letras mayúsculas y espacios.");
+                return;
+            }
+
+            // Validar que se haya seleccionado un tipo de cuenta
+            if (tipoCuenta === "") {
+                alert("Debe seleccionar un tipo de cuenta.");
+                return;
+            }
+
+            // Si todo es válido, se puede enviar el formulario
+            //alert("Cuenta ingresada correctamente.");
+            document.getElementById("cuentaForm").submit();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Ingreso de Cuenta</h1>
+        <form id="cuentaForm" action="/procesaingresoCuenta" method="POST" onsubmit="validarFormulario(event)">
+            <div class="form-group">
+                <label for="numeroCuenta">Número de Cuenta:</label>
+                <input type="text" id="numeroCuenta" name="numeroCuenta" maxlength="20" placeholder="Ingrese el número de cuenta" required>
+            </div>
+            <div class="form-group">
+                <label for="descripcionCuenta">Descripción de la Cuenta:</label>
+                <input type="text" id="descripcionCuenta" name="descripcionCuenta" placeholder="Solo mayúsculas" required>
+            </div>
+            <div class="form-group">
+                <label for="tipoCuenta">Tipo de Cuenta:</label>
+                <select id="tipoCuenta" name="tipoCuenta" required>
+                    <option value="">Seleccione una opción</option>
+                    <option value="Activo">Activo</option>
+                    <option value="Pasivo">Pasivo</option>
+                    <option value="Capital">Capital</option>
+                    <option value="Ingresos">Ingresos</option>
+                    <option value="Gastos">Gastos</option>
+                </select>
+            </div>
+            <button type="submit">Guardar</button>
+            <button class="button" onclick="location.href='/cuentas'">Regresar</button>
+        </form>
+    </div>
+</body>
+</html>

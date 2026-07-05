@@ -1,0 +1,14 @@
+# Archivo de configuración con credenciales reales - nunca se sube
+config.cfg
+
+# Binarios compilados (se generan con "go build", no se versionan)
+main
+main.exe
+*.exe
+
+# Basura de sistema operativo / editor
+*.lnk
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

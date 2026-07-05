@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .button {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 2px;
+            font-size: 14px;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .button.delete {
+            background-color: #dc3545;
+        }
+        .button.edit {
+            background-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <h1>proveedores</h1>
+    <a href="/proveedores/nuevo" class="button">Nuevo Proveedor</a>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>NIT</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .}}
+            <tr>
+                <td>{{.ID}}</td>
+                <td>{{.Nombre}}</td>
+                <td>{{.NIT}}</td>
+                <td>{{.Direccion}}</td>
+                <td>{{.Telefono}}</td>
+                <td>{{.Email}}</td>
+                <td>
+                    <a href="/proveedores/editar?id={{.ID}}" class="button edit">Editar</a>
+                    <a href="/proveedores/eliminar?id={{.ID}}" class="button delete" onclick="return confirm('Confirme que desea eliminar el proveedor')">Eliminar</a>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    <a href="/inicio.html" class="button">Regresar</a>
+</body>
+</html>

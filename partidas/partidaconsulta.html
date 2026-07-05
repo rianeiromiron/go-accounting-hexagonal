@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Consultar Partidas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            word-wrap: break-word;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .ver-movimientos-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }   
+        .movimientos-table {
+            width: 70%; /* Define el ancho de la tabla */
+            border-collapse: collapse;     
+            margin: 0 auto;       
+        }
+        .movimientos-row {
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .movimientos-row.visible {
+            opacity: 1;
+            max-height: 500px; /* Ajustar según el contenido */
+        }
+
+        .movimientos-container {
+            width: 80%;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.5s ease-out, opacity 0.5s ease-in-out;
+            opacity: 0;
+            justify-content: center;
+        }
+
+        .movimientos-container.visible {
+            max-height: 500px;
+            opacity: 1;
+        }
+        .right-align {
+            text-align: right;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Consultar Partidas</h1>
+    <table id="partidasTable">
+        <thead>
+            <tr>
+                <th width="75">ID</th>
+                <th>Cliente/Proveedor</th>
+                <th>Descripción</th>
+                <th width="75">Documento</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Las filas se llenarán dinámicamente con JavaScript -->
+        </tbody>
+    </table>
+    <br>
+    <a href="/partidas" class="button">Volver al Menú</a>
+
+    <script>
+        async function cargarPartidas() {
+    try {
+        const response = await fetch('/consultar-partidas');
+        const partidas = await response.json();
+
+        const tbody = document.querySelector('#partidasTable tbody');
+        tbody.innerHTML = ''; // Limpiar la tabla antes de agregar datos
+
+        partidas.forEach(partida => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${partida.ID}</td>
+                <td>${partida.ClienteProveedor}</td>
+                <td>${partida.Descripcion}</td>
+                <td>${partida.Documento}</td>
+                <td>
+                    <button class="ver-movimientos-btn" data-id="${partida.ID}">Ver Movimientos</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+
+            // Crear una fila adicional para los movimientos
+            const movimientosRow = document.createElement('tr');
+            movimientosRow.classList.add('movimientos-row');
+            movimientosRow.innerHTML = `
+                <td colspan="5">
+                    <div class="movimientos-container"></div>
+                </td>
+            `;
+            tbody.appendChild(movimientosRow);
+        });
+
+        // Agregar evento de clic a los botones "Ver Movimientos"
+        tbody.addEventListener('click', (event) => {
+            if (event.target.classList.contains('ver-movimientos-btn')) {
+                const partidaId = event.target.dataset.id; // Obtener el ID de la partida
+                const row = event.target.closest('tr'); // Obtener la fila actual
+                const movimientosRow = row.nextElementSibling; // Obtener la fila de movimientos
+                const movimientosContainer = movimientosRow.querySelector('.movimientos-container'); // Obtener el contenedor de movimientos
+
+                // Ocultar todas las demás filas de movimientos antes de mostrar la seleccionada
+                document.querySelectorAll('.movimientos-row').forEach(row => {
+                    if (row !== movimientosRow) {
+                        row.classList.remove('visible');
+                        row.querySelector('.movimientos-container').classList.remove('visible');
+                    }
+                });
+
+                if (!movimientosRow.classList.contains('visible')) {
+                    // Si la fila está oculta, hacer la solicitud al servidor
+                    fetch(`/obtener-movimientos/${partidaId}`)
+                        .then(response => response.json())
+                        .then(movimientos => {
+                            movimientosContainer.innerHTML = '';
+
+                            const table = document.createElement('table');
+                            table.classList.add('movimientos-table');
+                            table.innerHTML = `
+                                <thead>
+                                    <tr>
+                                        <th width="125">Cuenta</th>
+                                        <th width="400">Descripción</th>
+                                        <th width="100">Debe</th>
+                                        <th width="100">Haber</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            `;
+                            movimientosContainer.appendChild(table);
+
+                            const tbody = table.querySelector('tbody');
+                            let totalDebe = 0;
+                            let totalHaber = 0;
+
+                            movimientos.forEach(movimiento => {
+                                const row = document.createElement('tr');
+                                row.innerHTML = `
+                                    <td>${movimiento.Cuenta}</td>
+                                    <td>${movimiento.Descripcion}</td>
+                                    <td class="right-align">${movimiento.Debe.toFixed(2)}</td>
+                                    <td class="right-align">${movimiento.Haber.toFixed(2)}</td>
+                                `;
+                                tbody.appendChild(row);
+
+                                // Sumar los valores de Debe y Haber
+                                totalDebe += parseFloat(movimiento.Debe);
+                                totalHaber += parseFloat(movimiento.Haber);
+                            });
+
+                            // Agregar la fila de totales
+                            const totalRow = document.createElement('tr');
+                            totalRow.innerHTML = `
+                                <td class="right-align" colspan="2"><strong>Totales</strong></td>
+                                <td class="right-align">${totalDebe.toFixed(2)}</td>
+                                <td class="right-align">${totalHaber.toFixed(2)}</td>
+                            `;
+
+                            // Resaltar en rojo si las sumas no son iguales
+                            if (totalDebe !== totalHaber) {
+                                totalRow.style.backgroundColor = '#ffcccc'; // Fondo rojo
+                            }
+
+                            tbody.appendChild(totalRow);
+
+                            // Mostrar la fila de movimientos con transición
+                            setTimeout(() => {
+                                movimientosRow.classList.add('visible');
+                                movimientosContainer.classList.add('visible');
+                            }, 10);
+                        })
+                        .catch(error => {
+                            console.error('Error al obtener los movimientos:', error);
+                        });
+                } else {
+                    // Si la fila ya está visible, ocultarla con transición
+                    movimientosRow.classList.remove('visible');
+                    movimientosContainer.classList.remove('visible');
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error al cargar las partidas:', error);
+    }
+}
+
+// Cargar las partidas al cargar la página
+document.addEventListener('DOMContentLoaded', cargarPartidas);      
+    </script>
+</body>
+</html>
+ 
